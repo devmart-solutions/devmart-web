@@ -109,11 +109,13 @@ export const proyectos: Proyecto[] = [
     tipo: "App móvil iOS y Android con IA por voz",
     estado: "prototipo",
     resumen:
-      "Asistente personal por voz en español de Colombia. Le cuentas lo que hiciste (\"gasté 18 mil en almuerzo con Nequi\") y Kubi lo organiza en finanzas, gimnasio, comidas, estudio y tu día.",
+      "Asistente personal por voz en español de Colombia. Le cuentas lo que hiciste (\"gasté 18 mil en almuerzo con Nequi\") y Kubi lo organiza en finanzas, gimnasio, comidas, estudio, trabajo y tu día. También responde desde Siri y el Asistente de Google sin abrir la app.",
     stack: [
       "React Native",
       "Expo",
       "TypeScript",
+      "Swift (App Intents)",
+      "Kotlin (App Actions)",
       "Fastify",
       "PostgreSQL",
       "Drizzle",
@@ -137,10 +139,13 @@ export const proyectos: Proyecto[] = [
       "Finanzas con presupuestos, deudas e importación de extractos en PDF, Excel y Google Sheets.",
       "Gimnasio con mapa de músculos, progreso y récords; comidas con calorías y macros desde una foto.",
       "Estudio con horario, parciales y pendientes que se repiten, con recordatorios.",
+      "Productividad para el trabajo: jornada con entrada, almuerzo y salida, pausas activas guiadas por voz, tareas por cliente y proyecto, tiempo enfocado y cobros que llegan a finanzas.",
+      "Integración nativa con Siri en iPhone y, en Android, con el Asistente de Google, accesos directos, mosaico de ajustes rápidos y widget.",
+      "Avisos solo de las áreas que cada persona elige y respeto del horario laboral (desconexión).",
       "Inicio de sesión con Apple y Google, exportación de datos y borrado de cuenta.",
     ],
     resultado:
-      "Publicada en prueba cerrada en Google Play y en revisión en App Store, con landing en oyekubi.com y lista de espera con correo de confirmación.",
+      "En prueba cerrada en Google Play y beta en TestFlight, con landing en oyekubi.com y lista de espera con correo de confirmación.",
     imagen: "/proyectos/kubi/destacado.png",
     imagenAlt: "Pantallas de la app Kubi: inicio con el cubo para hablar, finanzas y salud.",
     galeria: [
@@ -150,6 +155,8 @@ export const proyectos: Proyecto[] = [
       "/proyectos/kubi/4-estudio.webp",
       "/proyectos/kubi/5-dia.webp",
       "/proyectos/kubi/6-ejercicio.webp",
+      "/proyectos/kubi/7-productividad.webp",
+      "/proyectos/kubi/8-asistente.webp",
     ],
   },
   {
