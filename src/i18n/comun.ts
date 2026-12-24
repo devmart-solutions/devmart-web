@@ -365,10 +365,6 @@ const en: Comun = {
       "Panel administrativo": "Admin dashboard",
       "Aún no lo sé": "I'm not sure yet",
       "Aún no lo tengo claro": "I'm not sure yet",
-      "Menos de $3.000.000 COP": "Under COP 3,000,000",
-      "$3.000.000 – $8.000.000 COP": "COP 3,000,000 – 8,000,000",
-      "$8.000.000 – $20.000.000 COP": "COP 8,000,000 – 20,000,000",
-      "Más de $20.000.000 COP": "Over COP 20,000,000",
     },
     errores: {
       nombre: "Enter your name.",

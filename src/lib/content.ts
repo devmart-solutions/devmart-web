@@ -284,6 +284,15 @@ export const presupuestos = [
   "Más de $20.000.000 COP",
 ] as const;
 
+/** Rangos del formulario en inglés: se guardan y se avisan en dólares, como los eligió la persona. */
+export const presupuestosUsd = [
+  "Aún no lo tengo claro",
+  "Under $1,000 USD",
+  "$1,000 – $3,000 USD",
+  "$3,000 – $8,000 USD",
+  "Over $8,000 USD",
+] as const;
+
 /** Misión, visión y objetivo de la empresa (página Nosotros y portada). */
 export const identidad: { clave: "mision" | "vision" | "objetivo"; titulo: string; frase: string; texto: string }[] = [
   {

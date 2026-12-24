@@ -1,7 +1,7 @@
 // Validación compartida por el formulario (cliente) y la server action (servidor).
 import { comun } from "@/i18n/comun";
 import type { Idioma } from "@/i18n/idioma";
-import { presupuestos, tiposProyecto } from "./content";
+import { presupuestos, presupuestosUsd, tiposProyecto } from "./content";
 
 export type ContactoData = {
   nombre: string;
@@ -35,6 +35,9 @@ export function readContacto(fd: FormData): ContactoData {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/** Rangos de presupuesto que ofrece el formulario en cada idioma. */
+export const presupuestosDe = (idioma: Idioma): readonly string[] => (idioma === "en" ? presupuestosUsd : presupuestos);
+
 export function validateContacto(d: ContactoData, idioma: Idioma = "es"): ContactoErrors {
   const t = comun(idioma).formulario.errores;
   const e: ContactoErrors = {};
@@ -48,7 +51,7 @@ export function validateContacto(d: ContactoData, idioma: Idioma = "es"): Contac
   else if (digits.length < 7 || digits.length > 15) e.telefono = t.telefonoRaro;
 
   if (!(tiposProyecto as readonly string[]).includes(d.tipo)) e.tipo = t.tipo;
-  if (!(presupuestos as readonly string[]).includes(d.presupuesto))
+  if (!presupuestosDe(idioma).includes(d.presupuesto))
     e.presupuesto = t.presupuesto;
 
   if (d.descripcion.length < 20) e.descripcion = t.idea;
