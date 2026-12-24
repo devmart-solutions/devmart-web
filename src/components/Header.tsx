@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, CircleUserRound, Menu, X } from "lucide-react";
 import { HoraLocal } from "./HoraLocal";
 import { Logo } from "./Logo";
+import { LucesNavidad } from "./Temporada";
 import { nav, site } from "@/lib/site";
 
 // Cabecera flotante: una cápsula separada de los bordes. Cada enlace lleva su índice en mono y la
@@ -107,6 +108,13 @@ export function Header() {
           </button>
         </div>
       </div>
+
+      {/* Luces de Navidad: solo en Inicio y arriba del todo, para no tapar el contenido. */}
+      {pathname === "/" && !scrolled && (
+        <div className="pointer-events-none absolute inset-x-8 top-full md:inset-x-14">
+          <LucesNavidad />
+        </div>
+      )}
 
       {open && (
         <div

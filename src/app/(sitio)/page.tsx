@@ -4,9 +4,11 @@ import { ProjectCard, ProjectSlot, ProyectoDestacadoCard } from "@/components/Pr
 import { Identidad } from "@/components/Identidad";
 import { Revelar } from "@/components/Revelar";
 import { CtaFinal } from "@/components/ui";
+import { EscaleraAnoNuevo, Nevada, NieveCubo, Solo } from "@/components/Temporada";
 import { VideosYoutube } from "@/components/VideosYoutube";
 import { proceso, servicios } from "@/lib/content";
 import { getProyectos } from "@/lib/data";
+import { ANIO_NUEVO } from "@/lib/temporada";
 
 export default async function Home() {
   const proyectos = await getProyectos();
@@ -14,9 +16,13 @@ export default async function Home() {
     <>
       {/* Hero */}
       <section className="container-dm">
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] items-center gap-12 pt-12 pb-12 md:pt-[72px]">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] hero-inicio items-center gap-12 pt-12 pb-12 md:pt-[72px]">
           <div className="flex flex-col gap-7">
-            <span className="label-mono text-cielo-profundo">{"// DevMart Solutions"}</span>
+            <span className="label-mono text-cielo-profundo">
+              <Solo en="normal">{"// DevMart Solutions"}</Solo>
+              <Solo en="navidad">{"// Feliz Navidad"}</Solo>
+              <Solo en="ano-nuevo">{`// Feliz ${ANIO_NUEVO}`}</Solo>
+            </span>
             <h1 className="h1-hero">
               Software a medida para <span className="resaltado">tu negocio.</span>
             </h1>
@@ -36,9 +42,12 @@ export default async function Home() {
 
           <div className="cube-hover relative flex min-h-[320px] items-center justify-center overflow-hidden rounded-panel bg-cielo-tinte">
             <div aria-hidden className="aurora pointer-events-none absolute inset-0" />
-            <div className="cube-float relative">
+            <Nevada />
+            <div className="cubo-hero cube-float relative">
               <Cube size={200} className="h-auto w-[160px] md:w-[200px]" />
+              <NieveCubo className="absolute inset-0 h-full w-full" />
             </div>
+            <EscaleraAnoNuevo />
           </div>
         </div>
 
@@ -62,6 +71,12 @@ export default async function Home() {
         <div className="cinta flex w-max gap-10 whitespace-nowrap">
           {[0, 1].map((copia) => (
             <div key={copia} className="flex gap-10">
+              {([["navidad", "Feliz Navidad"], ["ano-nuevo", `Feliz ${ANIO_NUEVO}`]] as const).map(([en, t]) => (
+                <span key={en} data-solo={en} className="flex items-center gap-10 font-display text-xl font-bold tracking-[-0.04em] md:text-2xl">
+                  {t}
+                  <span className="size-2.5 rotate-45 bg-cielo" />
+                </span>
+              ))}
               {[...servicios.map((s) => s.titulo), "Prototipo primero", "El código es tuyo", "Desde Cartagena"].map((t) => (
                 <span key={t} className="flex items-center gap-10 font-display text-xl font-bold tracking-[-0.04em] md:text-2xl">
                   {t}

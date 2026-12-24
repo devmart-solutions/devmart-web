@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Outfit, Unbounded, JetBrains_Mono } from "next/font/google";
+import { InlineScript } from "@/components/InlineScript";
 import { EstudioJsonLd } from "@/components/JsonLd";
 import { site, siteUrl } from "@/lib/site";
+import { SCRIPT_TEMPORADA } from "@/lib/temporada";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -37,9 +39,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
+      suppressHydrationWarning
       className={`${outfit.variable} ${unbounded.variable} ${jetbrainsMono.variable} h-full`}
     >
       <body className="flex min-h-full flex-col">
+        <InlineScript html={SCRIPT_TEMPORADA} />
         {children}
         <EstudioJsonLd />
       </body>
