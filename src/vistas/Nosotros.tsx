@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Code2, Layers, MousePointerClick } from "lucide-react";
+import { ArrowUpRight, Code2, Layers, MousePointerClick } from "lucide-react";
 import { Cube } from "@/components/Cube";
 import { Identidad } from "@/components/Identidad";
 import { Revelar } from "@/components/Revelar";
@@ -68,7 +68,12 @@ export function VistaNosotros({ idioma }: { idioma: Idioma }) {
                 </div>
               ))}
             </dl>
-            <p className="text-[15px] leading-[1.5] text-pizarra">{t.experiencia.nota}</p>
+            <div className="flex flex-col items-start gap-5 md:flex-row md:items-center md:justify-between">
+              <p className="text-[15px] leading-[1.5] text-pizarra">{t.experiencia.nota}</p>
+              <a href="https://facturacion.ingenio-ti.com/" target="_blank" rel="noopener noreferrer" className="btn-secondary shrink-0">
+                {t.experiencia.enlace} <ArrowUpRight size={18} strokeWidth={1.5} aria-hidden />
+              </a>
+            </div>
           </div>
         </div>
       </section>
