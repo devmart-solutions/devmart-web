@@ -5,6 +5,9 @@ import { useActionState, useEffect, useState, type FormEvent, type ReactNode } f
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { enviarContacto } from "@/app/(sitio)/contacto/actions";
+import { useIdioma } from "@/i18n/IdiomaProvider";
+import { comun } from "@/i18n/comun";
+import { RUTAS } from "@/i18n/idioma";
 import { track } from "@/lib/analytics";
 import { presupuestos, tiposProyecto } from "@/lib/content";
 import { readContacto, validateContacto, type ContactoErrors, type ContactoState } from "@/lib/contacto";
@@ -53,6 +56,8 @@ export function ContactFormWithParams() {
 }
 
 export function ContactForm({ defaultTipo, defaultIdea }: { defaultTipo?: string; defaultIdea?: string }) {
+  const idioma = useIdioma();
+  const t = comun(idioma).formulario;
   const [state, formAction, pending] = useActionState<ContactoState, FormData>(enviarContacto, {
     status: "idle",
   });
@@ -67,13 +72,12 @@ export function ContactForm({ defaultTipo, defaultIdea }: { defaultTipo?: string
     return (
       <div role="status" className="flex flex-col items-start gap-5 rounded-card bg-cielo-tinte p-8 md:p-12">
         <CheckCircle2 size={36} strokeWidth={1.5} className="text-cielo-profundo" aria-hidden />
-        <h2 className="h2-dm">¡Recibimos tu mensaje!</h2>
+        <h2 className="h2-dm">{t.exitoTitulo}</h2>
         <p className="max-w-[460px] text-[17px] leading-[1.55] text-texto-cuerpo">
-          Gracias por contarnos tu idea. Te respondemos pronto al email o
-          teléfono que dejaste.
+          {t.exitoTexto}
         </p>
-        <Link href="/proyectos" className="btn-secondary">
-          Mientras tanto, mira nuestros proyectos
+        <Link href={RUTAS.proyectos[idioma]} className="btn-secondary">
+          {t.exitoEnlace}
         </Link>
       </div>
     );
@@ -87,7 +91,7 @@ export function ContactForm({ defaultTipo, defaultIdea }: { defaultTipo?: string
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     const data = readContacto(new FormData(e.currentTarget));
-    const errs = validateContacto(data);
+    const errs = validateContacto(data, idioma);
     setClientErrors(errs);
     setTipoEnviado(data.tipo);
     if (Object.keys(errs).length > 0) {
@@ -110,6 +114,8 @@ export function ContactForm({ defaultTipo, defaultIdea }: { defaultTipo?: string
         </p>
       )}
 
+      <input type="hidden" name="idioma" value={idioma} />
+
       {/* Campo trampa para bots: oculto para personas */}
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
@@ -119,44 +125,48 @@ export function ContactForm({ defaultTipo, defaultIdea }: { defaultTipo?: string
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2">
-        <Field id="nombre" label="Nombre" error={errors.nombre}>
+        <Field id="nombre" label={t.nombre} error={errors.nombre}>
           <input id="nombre" name="nombre" autoComplete="name" defaultValue={values.nombre} className={inputCls} {...a11y("nombre")} />
         </Field>
-        <Field id="email" label="Email" error={errors.email}>
+        <Field id="email" label={t.email} error={errors.email}>
           <input id="email" name="email" type="email" autoComplete="email" defaultValue={values.email} className={inputCls} {...a11y("email")} />
         </Field>
-        <Field id="telefono" label="Teléfono / WhatsApp" error={errors.telefono}>
-          <input id="telefono" name="telefono" type="tel" autoComplete="tel" placeholder="300 000 0000" defaultValue={values.telefono} className={inputCls} {...a11y("telefono")} />
+        <Field id="telefono" label={t.telefono} error={errors.telefono}>
+          <input id="telefono" name="telefono" type="tel" autoComplete="tel" placeholder={t.telefonoEjemplo} defaultValue={values.telefono} className={inputCls} {...a11y("telefono")} />
         </Field>
-        <Field id="tipo" label="Tipo de proyecto" error={errors.tipo}>
+        <Field id="tipo" label={t.tipo} error={errors.tipo}>
           <select id="tipo" name="tipo" defaultValue={tipoInicial} className={inputCls} {...a11y("tipo")}>
             <option value="" disabled>
-              Elige una opción
+              {t.elige}
             </option>
-            {tiposProyecto.map((t) => (
-              <option key={t}>{t}</option>
+            {tiposProyecto.map((v) => (
+              <option key={v} value={v}>
+                {t.opciones[v] ?? v}
+              </option>
             ))}
           </select>
         </Field>
       </div>
 
-      <Field id="presupuesto" label="Presupuesto aproximado" error={errors.presupuesto}>
+      <Field id="presupuesto" label={t.presupuesto} error={errors.presupuesto}>
         <select id="presupuesto" name="presupuesto" defaultValue={values.presupuesto ?? ""} className={inputCls} {...a11y("presupuesto")}>
           <option value="" disabled>
-            Elige una opción
+            {t.elige}
           </option>
           {presupuestos.map((p) => (
-            <option key={p}>{p}</option>
+            <option key={p} value={p}>
+              {t.opciones[p] ?? p}
+            </option>
           ))}
         </select>
       </Field>
 
-      <Field id="descripcion" label="Cuéntanos tu idea" error={errors.descripcion}>
+      <Field id="descripcion" label={t.idea} error={errors.descripcion}>
         <textarea
           id="descripcion"
           name="descripcion"
           rows={6}
-          placeholder="¿Qué quieres construir? ¿Para quién? ¿Tienes alguna fecha en mente?"
+          placeholder={t.ideaEjemplo}
           defaultValue={values.descripcion ?? defaultIdea}
           className={`${inputCls} resize-y`}
           {...a11y("descripcion")}
@@ -173,12 +183,11 @@ export function ContactForm({ defaultTipo, defaultIdea }: { defaultTipo?: string
             {...a11y("datos")}
           />
           <span>
-            Autorizo a DevMart Solutions a tratar mis datos personales para responder a mi solicitud,
-            según la{" "}
+            {t.autorizo}{" "}
             <a href="#datos" className="text-cielo-profundo underline underline-offset-4 hover:text-noche">
-              política de tratamiento de datos
+              {t.politica}
             </a>{" "}
-            (Ley 1581 de 2012).
+            {t.ley}
           </span>
         </label>
         {errors.datos && (
@@ -190,7 +199,7 @@ export function ContactForm({ defaultTipo, defaultIdea }: { defaultTipo?: string
 
       <button type="submit" disabled={pending} className="btn-primary w-full disabled:opacity-70 sm:w-fit">
         {pending && <Loader2 size={18} strokeWidth={1.5} className="animate-spin" aria-hidden />}
-        {pending ? "Enviando…" : "Enviar mensaje"}
+        {pending ? t.enviando : t.enviar}
       </button>
     </form>
   );

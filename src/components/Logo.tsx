@@ -11,6 +11,7 @@ type LogoProps = {
   showSolutions?: boolean;
   href?: string;
   className?: string;
+  etiqueta?: string;
 };
 
 export function Logo({
@@ -21,12 +22,13 @@ export function Logo({
   showSolutions = false,
   href = "/",
   className = "",
+  etiqueta = "DevMart Solutions, inicio",
 }: LogoProps) {
   const dark = variant === "dark";
   return (
     <Link
       href={href}
-      aria-label="DevMart Solutions, inicio"
+      aria-label={etiqueta}
       className={`inline-flex items-center ${className}`}
       style={{ gap: gap ?? Math.round(cubeSize * 0.3) }}
     >

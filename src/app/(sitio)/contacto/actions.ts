@@ -1,5 +1,7 @@
 "use server";
 
+import { comun } from "@/i18n/comun";
+import { esIdioma, type Idioma } from "@/i18n/idioma";
 import { readContacto, validateContacto, type ContactoData, type ContactoState } from "@/lib/contacto";
 import { esBot } from "@/lib/botid";
 import { db, hasDb, schema } from "@/lib/db";
@@ -27,7 +29,7 @@ function texto(d: ContactoData) {
  * - Formspree: FORMSPREE_ENDPOINT
  * Sin proveedor, en desarrollo solo se registra en la consola.
  */
-async function enviar(d: ContactoData, guardado: boolean): Promise<boolean> {
+async function enviar(d: ContactoData, guardado: boolean, idioma: Idioma): Promise<boolean> {
   const { CONTACT_TO_EMAIL, FORMSPREE_ENDPOINT } = process.env;
 
   if (CONTACT_TO_EMAIL && hayProveedorEmail()) {
@@ -38,6 +40,7 @@ async function enviar(d: ContactoData, guardado: boolean): Promise<boolean> {
       tipo: d.tipo,
       presupuesto: d.presupuesto,
       descripcion: d.descripcion,
+      idioma,
     });
     return enviarEmail({
       to: CONTACT_TO_EMAIL,
@@ -72,20 +75,23 @@ export async function enviarContacto(_prev: ContactoState, fd: FormData): Promis
   if (String(fd.get("empresa_web") ?? "")) return { status: "success" };
 
   const data = readContacto(fd);
-  const errors = validateContacto(data);
+  const campo = fd.get("idioma");
+  const idioma: Idioma = esIdioma(campo) ? campo : "es";
+  const t = comun(idioma).formulario.errores;
+  const errors = validateContacto(data, idioma);
   if (Object.keys(errors).length > 0) {
     return { status: "error", errors, values: data };
   }
 
   // Anti-abuso: bots detectados por Vercel BotID, máximo 5 envíos cada 10 minutos por visitante y
   // 40 por hora en total, para que muchos bots con IPs distintas no llenen la bandeja ni el correo.
-  if (await esBot()) return { status: "error", errors: {}, values: data, message: "No pudimos verificar tu envío. Escríbenos por WhatsApp." };
+  if (await esBot()) return { status: "error", errors: {}, values: data, message: t.bot };
   if (!(await permitir(`contacto:${await huellaCliente()}`, 5, 600)) || !(await permitir("contacto:global", 40, 3600))) {
     return {
       status: "error",
       errors: {},
       values: data,
-      message: "Recibimos varios mensajes seguidos desde tu conexión. Espera unos minutos o escríbenos por WhatsApp.",
+      message: t.limite,
     };
   }
 
@@ -95,14 +101,14 @@ export async function enviarContacto(_prev: ContactoState, fd: FormData): Promis
     try {
       const { datos: _datos, ...fila } = data;
       void _datos;
-      await db().insert(schema.mensajes).values(fila);
+      await db().insert(schema.mensajes).values(idioma === "en" ? { ...fila, notas: "Escribió desde la versión en inglés del sitio." } : fila);
       guardado = true;
     } catch (err) {
       console.error("[contacto] Error al guardar:", err);
     }
   }
   try {
-    if ((await enviar(data, guardado)) || guardado) return { status: "success" };
+    if ((await enviar(data, guardado, idioma)) || guardado) return { status: "success" };
   } catch (err) {
     console.error("[contacto] Error al enviar:", err);
     if (guardado) return { status: "success" };
@@ -111,6 +117,6 @@ export async function enviarContacto(_prev: ContactoState, fd: FormData): Promis
     status: "error",
     errors: {},
     values: data,
-    message: "No pudimos enviar tu mensaje. Inténtalo de nuevo o escríbenos por WhatsApp.",
+    message: t.envio,
   };
 }

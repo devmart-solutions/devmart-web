@@ -3,11 +3,15 @@
 import { useMemo, useState } from "react";
 import { ArrowDown } from "lucide-react";
 import type { Proyecto } from "@/lib/content";
+import { useIdioma } from "@/i18n/IdiomaProvider";
+import { comun } from "@/i18n/comun";
 import { ProjectCard, ProjectSlot, ProyectoDestacadoCard } from "@/components/ProjectCard";
 import { Revelar } from "@/components/Revelar";
 import { Label } from "@/components/ui";
 
 export function ProyectosLista({ proyectos }: { proyectos: Proyecto[] }) {
+  const idioma = useIdioma();
+  const t = comun(idioma).lista;
   const [filtroTipo, setFiltroTipo] = useState<string>("todos");
 
   const enProduccion = useMemo(
@@ -64,7 +68,7 @@ export function ProyectosLista({ proyectos }: { proyectos: Proyecto[] }) {
             <span className="font-mono text-xs tracking-wider text-pizarra uppercase">
               {"// "}
               {produccionFiltrados.length}{" "}
-              {produccionFiltrados.length === 1 ? "PROYECTO EN PRODUCCIÓN" : "PROYECTOS EN PRODUCCIÓN"}
+              {t.produccion[produccionFiltrados.length === 1 ? 0 : 1]}
             </span>
 
             {prototipos.length > 0 && (
@@ -72,7 +76,7 @@ export function ProyectosLista({ proyectos }: { proyectos: Proyecto[] }) {
                 href="#prototipos"
                 className="inline-flex items-center gap-2 rounded-full border border-borde bg-blanco px-4 py-1.5 font-mono text-xs text-pizarra transition hover:border-cielo-profundo hover:text-noche"
               >
-                Ver prototipos ({prototipos.length}) <ArrowDown size={14} strokeWidth={1.5} aria-hidden />
+                {t.verPrototipos} ({prototipos.length}) <ArrowDown size={14} strokeWidth={1.5} aria-hidden />
               </a>
             )}
           </div>
@@ -90,14 +94,14 @@ export function ProyectosLista({ proyectos }: { proyectos: Proyecto[] }) {
                       : "border-borde bg-blanco text-pizarra hover:border-niebla hover:text-noche"
                   }`}
                 >
-                  {tipo === "todos" ? "Todos los tipos" : tipo}
+                  {tipo === "todos" ? t.todos : tipo}
                 </button>
               ))}
             </div>
           )}
         </div>
 
-        {destacadoProduccion && <ProyectoDestacadoCard p={destacadoProduccion} />}
+        {destacadoProduccion && <ProyectoDestacadoCard idioma={idioma} p={destacadoProduccion} />}
 
         {restantesProduccion.length > 0 ? (
           <div
@@ -111,10 +115,10 @@ export function ProyectosLista({ proyectos }: { proyectos: Proyecto[] }) {
           >
             {restantesProduccion.map((p, idx) =>
               restantesProduccion.length === 1 ? (
-                <ProyectoDestacadoCard key={p.slug} p={p} />
+                <ProyectoDestacadoCard idioma={idioma} key={p.slug} p={p} />
               ) : (
                 <Revelar key={p.slug} retraso={(idx + 1) * 80}>
-                  <ProjectCard p={p} />
+                  <ProjectCard idioma={idioma} p={p} />
                 </Revelar>
               ),
             )}
@@ -123,7 +127,7 @@ export function ProyectosLista({ proyectos }: { proyectos: Proyecto[] }) {
           !destacadoProduccion && (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 3 }, (_, i) => (
-                <ProjectSlot key={i} />
+                <ProjectSlot idioma={idioma} key={i} />
               ))}
             </div>
           )
@@ -135,19 +139,19 @@ export function ProyectosLista({ proyectos }: { proyectos: Proyecto[] }) {
         <section id="prototipos" className="flex flex-col gap-10 border-t border-borde pt-16">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex max-w-[620px] flex-col gap-3">
-              <Label>Prototipos y laboratorio</Label>
-              <h2 className="h2-dm">Prototipos navegables y productos en pruebas.</h2>
+              <Label>{t.laboratorio}</Label>
+              <h2 className="h2-dm">{t.titulo}</h2>
               <p className="text-base leading-relaxed text-pizarra">
-                Versiones funcionales que validamos antes de salir a producción o productos propios en fase de prueba.
+                {t.intro}
               </p>
             </div>
             <span className="font-mono text-xs tracking-wider text-pizarra uppercase">
               {"// "}
-              {prototipos.length} {prototipos.length === 1 ? "PROTOTIPO" : "PROTOTIPOS"}
+              {prototipos.length} {t.prototipos[prototipos.length === 1 ? 0 : 1]}
             </span>
           </div>
 
-          {destacadoPrototipo && <ProyectoDestacadoCard p={destacadoPrototipo} />}
+          {destacadoPrototipo && <ProyectoDestacadoCard idioma={idioma} p={destacadoPrototipo} />}
 
           {restantesPrototipos.length > 0 && (
             <div
@@ -161,10 +165,10 @@ export function ProyectosLista({ proyectos }: { proyectos: Proyecto[] }) {
             >
               {restantesPrototipos.map((p, idx) =>
                 restantesPrototipos.length === 1 ? (
-                  <ProyectoDestacadoCard key={p.slug} p={p} />
+                  <ProyectoDestacadoCard idioma={idioma} key={p.slug} p={p} />
                 ) : (
                   <Revelar key={p.slug} retraso={(idx + 1) * 80}>
-                    <ProjectCard p={p} />
+                    <ProjectCard idioma={idioma} p={p} />
                   </Revelar>
                 ),
               )}

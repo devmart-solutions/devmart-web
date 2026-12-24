@@ -2,6 +2,8 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { cubeFaces } from "@/components/Cube";
+import type { Idioma } from "@/i18n/idioma";
+import { paginas } from "@/i18n/paginas";
 import { site } from "@/lib/site";
 
 // Imagen Open Graph compartida: fondo Noche, cubo en negativo y titular en Unbounded 700.
@@ -19,9 +21,10 @@ type OgProps = {
   title: string;
   /** Texto pequeño sobre el titular (categoría, tipo de proyecto…). */
   eyebrow?: string;
+  idioma?: Idioma;
 };
 
-export function ogImage({ title, eyebrow }: OgProps) {
+export function ogImage({ title, eyebrow, idioma = "es" }: OgProps) {
   const titleSize = title.length > 60 ? 60 : title.length > 36 ? 72 : 88;
   const { x, y } = cubeFaces.offset;
 
@@ -78,7 +81,7 @@ export function ogImage({ title, eyebrow }: OgProps) {
         </div>
 
         <div style={{ display: "flex", fontSize: 26, color: "#8A93A3" }}>
-          Desde {site.city} para toda Colombia
+          {paginas(idioma).og.pie}
         </div>
       </div>
     ),

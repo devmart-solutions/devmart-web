@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Outfit, Unbounded, JetBrains_Mono } from "next/font/google";
 import { InlineScript } from "@/components/InlineScript";
 import { EstudioJsonLd } from "@/components/JsonLd";
+import { SCRIPT_IDIOMA } from "@/i18n/idioma";
 import { site, siteUrl } from "@/lib/site";
 import { SCRIPT_TEMPORADA } from "@/lib/temporada";
 import "./globals.css";
@@ -43,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${outfit.variable} ${unbounded.variable} ${jetbrainsMono.variable} h-full`}
     >
       <body className="flex min-h-full flex-col">
-        <InlineScript html={SCRIPT_TEMPORADA} />
+        <InlineScript html={SCRIPT_IDIOMA + SCRIPT_TEMPORADA} />
         {children}
         <EstudioJsonLd />
       </body>
