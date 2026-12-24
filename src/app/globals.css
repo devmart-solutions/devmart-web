@@ -385,3 +385,53 @@
     animation: none;
   }
 }
+
+/* ---------- Tema de temporada (lib/temporada.ts marca <html data-temporada>) ---------- */
+html:not([data-temporada="navidad"]) [data-solo="navidad"],
+html:not([data-temporada="ano-nuevo"]) [data-solo="ano-nuevo"],
+html[data-temporada] [data-solo="normal"],
+html[data-temporada="ano-nuevo"] .cubo-hero {
+  display: none;
+}
+
+/* En móvil, espacio para las luces que cuelgan de la cabecera. */
+@media (max-width: 767px) {
+  html[data-temporada="navidad"] .hero-inicio {
+    padding-top: 76px;
+  }
+}
+
+@keyframes luz {
+  50% {
+    opacity: 0.45;
+  }
+}
+.luz {
+  animation: luz 1.8s ease-in-out infinite;
+}
+
+@keyframes copo {
+  from {
+    transform: translateY(-60px) rotate(45deg);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(80px) rotate(45deg);
+    opacity: 0;
+  }
+}
+.copo {
+  transform: rotate(45deg);
+  animation: copo 8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .luz,
+  .copo {
+    animation: none;
+  }
+}
