@@ -48,6 +48,29 @@ export function VistaNosotros({ idioma }: { idioma: Idioma }) {
             ))}
           </div>
         </div>
+
+        {/* Experiencia como empleado: aparte de los proyectos de DevMart. */}
+        <div className="container-dm mt-16">
+          <div className="flex flex-col gap-8 rounded-card border border-borde bg-blanco p-7 md:p-10">
+            <div className="flex flex-col gap-3">
+              <Label>{t.experiencia.label}</Label>
+              <h3 className="font-display text-2xl font-bold tracking-[-0.045em] md:text-[28px]">{t.experiencia.empresa}</h3>
+              <p className="font-mono text-sm text-pizarra">
+                {t.experiencia.cargo} · {t.experiencia.periodo}
+              </p>
+              <p className="max-w-[640px] text-[17px] leading-[1.6] text-texto-cuerpo text-pretty">{t.experiencia.intro}</p>
+            </div>
+            <dl className="grid gap-6 md:grid-cols-3">
+              {t.experiencia.puntos.map(([titulo, texto]) => (
+                <div key={titulo} className="flex flex-col gap-2 border-t border-borde pt-5">
+                  <dt className="h3-dm">{titulo}</dt>
+                  <dd className="text-base leading-[1.55] text-texto-cuerpo text-pretty">{texto}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-[15px] leading-[1.5] text-pizarra">{t.experiencia.nota}</p>
+          </div>
+        </div>
       </section>
 
       {/* Forma de trabajo */}
