@@ -9,8 +9,8 @@ import { useIdioma } from "@/i18n/IdiomaProvider";
 import { comun } from "@/i18n/comun";
 import { RUTAS } from "@/i18n/idioma";
 import { track } from "@/lib/analytics";
-import { presupuestos, tiposProyecto } from "@/lib/content";
-import { readContacto, validateContacto, type ContactoErrors, type ContactoState } from "@/lib/contacto";
+import { tiposProyecto } from "@/lib/content";
+import { presupuestosDe, readContacto, validateContacto, type ContactoErrors, type ContactoState } from "@/lib/contacto";
 
 const inputCls =
   "w-full rounded-xl border border-borde bg-blanco px-4 py-3.5 text-[16px] text-noche placeholder:text-niebla transition-colors hover:border-niebla focus:border-cielo-profundo focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-0 aria-[invalid=true]:border-[#C2410C]";
@@ -153,7 +153,7 @@ export function ContactForm({ defaultTipo, defaultIdea }: { defaultTipo?: string
           <option value="" disabled>
             {t.elige}
           </option>
-          {presupuestos.map((p) => (
+          {presupuestosDe(idioma).map((p) => (
             <option key={p} value={p}>
               {t.opciones[p] ?? p}
             </option>

@@ -5,8 +5,8 @@ import { alternativas, cambiarIdioma, RUTAS } from "../i18n/idioma";
 import { comun } from "../i18n/comun";
 import { proyectosEn, traducirPrecio } from "../i18n/contenido";
 import { responder, saludoEn } from "./asistente";
-import { readContacto, validateContacto } from "./contacto";
-import { precios, presupuestos, proyectos, tiposProyecto } from "./content";
+import { presupuestosDe, readContacto, validateContacto } from "./contacto";
+import { precios, proyectos, tiposProyecto } from "./content";
 import { funcionalidades, plazos, tamanos, tiposCotizador } from "./cotizador";
 
 describe("Idiomas del sitio", () => {
@@ -30,7 +30,7 @@ describe("Idiomas del sitio", () => {
 
   it("traduce todas las opciones de los formularios, proyectos y precios", () => {
     const { formulario, cotizador } = comun("en");
-    for (const v of [...tiposProyecto, ...presupuestos]) assert.ok(formulario.opciones[v], v);
+    for (const v of [...tiposProyecto, "Aún no lo tengo claro"]) assert.ok(formulario.opciones[v], v);
     for (const o of [...tiposCotizador, ...funcionalidades, ...tamanos, ...plazos]) assert.ok(cotizador.opciones[o.id], o.id);
     for (const p of proyectos) assert.equal(proyectosEn[p.slug]?.solucion.length, p.solucion.length, p.slug);
     for (const p of precios) assert.notEqual(traducirPrecio(p, "en").descripcion, p.descripcion);
@@ -40,6 +40,16 @@ describe("Idiomas del sitio", () => {
     const vacio = readContacto(new FormData());
     assert.equal(validateContacto(vacio, "en").nombre, "Enter your name.");
     assert.equal(validateContacto(vacio).nombre, "Escribe tu nombre.");
+  });
+
+  it("ofrece dólares en inglés y pesos en español, sin mezclarlos", () => {
+    for (const v of presupuestosDe("en").slice(1)) {
+      assert.match(v, /USD/);
+      const d = { ...readContacto(new FormData()), presupuesto: v };
+      assert.equal(validateContacto(d, "en").presupuesto, undefined);
+      assert.ok(validateContacto(d, "es").presupuesto);
+    }
+    for (const v of presupuestosDe("es").slice(1)) assert.match(v, /COP/);
   });
 
   it("el asistente en inglés responde a todas sus sugerencias sin salir del inglés", () => {
