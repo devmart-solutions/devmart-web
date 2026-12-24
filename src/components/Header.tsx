@@ -57,8 +57,8 @@ export function Header() {
       >
         <div className="flex items-center gap-[18px]">
           <Logo cubeSize={24} wordmarkSize={18} gap={10} href={inicio} etiqueta={logo} />
-          <span aria-hidden className="hidden h-6 w-px bg-borde xl:block" />
-          <span className="hidden items-center gap-2 font-mono text-[11px] tracking-[0.1em] text-pizarra uppercase xl:flex">
+          <span aria-hidden className="hidden h-6 w-px bg-borde min-[1400px]:block" />
+          <span className="hidden items-center gap-2 font-mono text-[11px] tracking-[0.1em] whitespace-nowrap text-pizarra uppercase min-[1400px]:flex">
             <span aria-hidden className="h-[7px] w-[7px] rounded-full bg-cielo-profundo shadow-[0_0_0_4px_var(--color-cielo-tinte)]" />
             <span className="sr-only">{t.hora} {site.city}:</span>
             CTG · <HoraLocal />

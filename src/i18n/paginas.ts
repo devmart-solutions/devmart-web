@@ -74,6 +74,22 @@ const es = {
       "Fundé DevMart para acompañar a quienes tienen una idea pero no saben por dónde empezar a construirla. Me encargo del proyecto de principio a fin: entiendo lo que necesitas, lo diseño contigo en un prototipo y lo desarrollo hasta dejarlo funcionando.",
       "Trato directo, explicaciones sin tecnicismos y decisiones tomadas con tu negocio en mente.",
     ],
+    experiencia: {
+      label: "Experiencia",
+      empresa: "Ingenio Ti",
+      cargo: "Desarrollador full stack",
+      periodo: "Enero de 2025 – hoy",
+      intro: "Además de DevMart, trabajo en el equipo de desarrollo de la plataforma Ingenio.",
+      puntos: [
+        ["Nómina", "Desarrollo de un módulo para Colombia, con nómina electrónica, seguridad social y novedades."],
+        [
+          "Facturación electrónica",
+          "Diagnóstico y corrección de documentos para cumplir con los requisitos de la DIAN.",
+        ],
+        ["Control de asistencia", "Participo en el desarrollo de una app para registrar la jornada laboral."],
+      ],
+      nota: "Trabajo realizado como empleado de Ingenio Ti. No son proyectos de DevMart.",
+    },
     trabajoLabel: "Cómo trabajamos",
     trabajoTitulo: "Tres reglas que no negociamos.",
     principios: [
@@ -240,6 +256,22 @@ const en: Paginas = {
       "I founded DevMart to help people who have an idea but don't know where to start building it. I handle the project from start to finish: I learn what you need, design it with you as a prototype and develop it until it's up and running.",
       "Direct contact, plain-language explanations and decisions made with your business in mind.",
     ],
+    experiencia: {
+      label: "Experience",
+      empresa: "Ingenio Ti",
+      cargo: "Full stack developer",
+      periodo: "January 2025 – present",
+      intro: "Alongside DevMart, I work on the development team behind the Ingenio platform.",
+      puntos: [
+        ["Payroll", "Building a payroll module for Colombia, covering electronic payroll, social security and payroll events."],
+        [
+          "E-invoicing",
+          "Diagnosing and fixing documents to meet the requirements of DIAN, Colombia's tax authority.",
+        ],
+        ["Time and attendance", "Helping build an app that records employees' working hours."],
+      ],
+      nota: "Work done as an employee of Ingenio Ti. These are not DevMart projects.",
+    },
     trabajoLabel: "How we work",
     trabajoTitulo: "Three rules we don't bend.",
     principios: [
