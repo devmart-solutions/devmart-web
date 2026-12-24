@@ -7,12 +7,20 @@ import { ArrowUpRight, CircleUserRound, Menu, X } from "lucide-react";
 import { HoraLocal } from "./HoraLocal";
 import { Logo } from "./Logo";
 import { LucesNavidad } from "./Temporada";
-import { nav, site } from "@/lib/site";
+import { useIdioma } from "@/i18n/IdiomaProvider";
+import { comun } from "@/i18n/comun";
+import { cambiarIdioma, RUTAS } from "@/i18n/idioma";
+import { site } from "@/lib/site";
 
 // Cabecera flotante: una cápsula separada de los bordes. Cada enlace lleva su índice en mono y la
 // sección actual se marca con una cara del cubo (un rombo) en lugar de un subrayado.
 export function Header() {
   const pathname = usePathname();
+  const idioma = useIdioma();
+  const { nav, cabecera: t, logo } = comun(idioma);
+  const otro = idioma === "es" ? "en" : "es";
+  const inicio = RUTAS.inicio[idioma];
+  const contacto = RUTAS.contacto[idioma];
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
@@ -48,16 +56,16 @@ export function Header() {
         }`}
       >
         <div className="flex items-center gap-[18px]">
-          <Logo cubeSize={24} wordmarkSize={18} gap={10} />
+          <Logo cubeSize={24} wordmarkSize={18} gap={10} href={inicio} etiqueta={logo} />
           <span aria-hidden className="hidden h-6 w-px bg-borde xl:block" />
           <span className="hidden items-center gap-2 font-mono text-[11px] tracking-[0.1em] text-pizarra uppercase xl:flex">
             <span aria-hidden className="h-[7px] w-[7px] rounded-full bg-cielo-profundo shadow-[0_0_0_4px_var(--color-cielo-tinte)]" />
-            <span className="sr-only">Hora en {site.city}:</span>
+            <span className="sr-only">{t.hora} {site.city}:</span>
             CTG · <HoraLocal />
           </span>
         </div>
 
-        <nav aria-label="Principal" className="hidden items-center gap-5 lg:flex xl:gap-[30px]">
+        <nav aria-label={t.principal} className="hidden items-center gap-5 lg:flex xl:gap-[30px]">
           {nav.map((item, i) => (
             <Link
               key={item.href}
@@ -65,7 +73,7 @@ export function Header() {
               aria-current={isActive(item.href) ? "page" : undefined}
               className="group relative flex items-start gap-1 text-[15px] text-texto-cuerpo transition-colors hover:text-cielo-profundo aria-[current=page]:text-cielo-profundo"
             >
-              <span className="font-mono text-[10px] leading-none text-niebla transition-colors group-hover:text-cielo-profundo group-aria-[current=page]:text-cielo-profundo">
+              <span className="hidden font-mono text-[10px] leading-none text-niebla xl:inline transition-colors group-hover:text-cielo-profundo group-aria-[current=page]:text-cielo-profundo">
                 {String(i + 1).padStart(2, "0")}
               </span>
               {item.label}
@@ -78,20 +86,30 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          {/* Enlace normal (no <Link>): al cambiar de idioma se recarga la página con su <html lang>. */}
+          <a
+            href={cambiarIdioma(pathname, otro)}
+            hrefLang={otro}
+            lang={otro}
+            aria-label={t.otroIdioma}
+            className="inline-flex h-11 min-w-11 items-center justify-center rounded-full font-mono text-[13px] tracking-[0.08em] text-noche uppercase transition-colors hover:text-cielo-profundo"
+          >
+            {otro}
+          </a>
           {/* Acceso de clientes al portal: icono en móvil, con texto desde md. */}
           <Link
             href="/portal"
-            aria-label="Acceso para clientes"
+            aria-label={t.acceso}
             className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full text-[15px] font-medium text-noche transition-colors hover:text-cielo-profundo md:h-12 md:border md:border-borde md:px-4 md:hover:border-cielo-profundo"
           >
             <CircleUserRound size={22} strokeWidth={1.5} aria-hidden />
-            <span className="hidden md:inline lg:hidden xl:inline">Acceder</span>
+            <span className="hidden md:inline lg:hidden xl:inline">{t.accederCorto}</span>
           </Link>
           <Link
-            href="/contacto"
+            href={contacto}
             className="group hidden h-12 items-center gap-3 rounded-full bg-noche pr-1.5 pl-5 text-[15px] font-semibold text-blanco transition-colors duration-150 hover:bg-cielo-profundo sm:flex"
           >
-            Hablemos
+            {t.hablemos}
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-cielo text-noche transition-transform duration-200 group-hover:rotate-45 motion-reduce:transition-none">
               <ArrowUpRight size={16} strokeWidth={2} aria-hidden />
             </span>
@@ -99,7 +117,7 @@ export function Header() {
           <button
             type="button"
             className="inline-flex h-11 w-11 items-center justify-center rounded-full text-noche lg:hidden"
-            aria-label="Abrir menú"
+            aria-label={t.abrirMenu}
             aria-expanded={open}
             aria-controls="menu-movil"
             onClick={() => setOpen(true)}
@@ -110,7 +128,7 @@ export function Header() {
       </div>
 
       {/* Luces de Navidad: solo en Inicio y arriba del todo, para no tapar el contenido. */}
-      {pathname === "/" && !scrolled && (
+      {pathname === inicio && !scrolled && (
         <div className="pointer-events-none absolute inset-x-8 top-full md:inset-x-14">
           <LucesNavidad />
         </div>
@@ -121,17 +139,17 @@ export function Header() {
           id="menu-movil"
           role="dialog"
           aria-modal="true"
-          aria-label="Menú"
+          aria-label={t.menu}
           className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-noche text-nube lg:hidden"
         >
           <div className="px-4 pt-3 md:px-8 md:pt-4">
             <div className="flex h-14 items-center justify-between rounded-full border border-white/15 pr-1.5 pl-5 md:h-16">
-              <Logo variant="dark" cubeSize={22} wordmarkSize={17} gap={9} />
+              <Logo variant="dark" cubeSize={22} wordmarkSize={17} gap={9} href={inicio} etiqueta={logo} />
               <button
                 type="button"
                 autoFocus
                 className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-nube text-noche"
-                aria-label="Cerrar menú"
+                aria-label={t.cerrarMenu}
                 onClick={() => setOpen(false)}
               >
                 <X size={20} strokeWidth={1.5} />
@@ -139,7 +157,7 @@ export function Header() {
             </div>
           </div>
 
-          <nav aria-label="Principal móvil" className="container-dm flex flex-col pt-4">
+          <nav aria-label={t.principalMovil} className="container-dm flex flex-col pt-4">
             {nav.map((item, i) => (
               <Link
                 key={item.href}
@@ -154,14 +172,14 @@ export function Header() {
           </nav>
 
           <div className="container-dm mt-auto flex flex-col gap-4 pt-10 pb-7">
-            <Link href="/contacto" className="btn-primary w-full">
-              Hablemos de tu idea
+            <Link href={contacto} className="btn-primary w-full">
+              {t.hablemosIdea}
             </Link>
             <Link
               href="/portal"
               className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-white/20 text-[15px] font-medium text-nube transition-colors hover:border-cielo hover:text-cielo"
             >
-              <CircleUserRound size={20} strokeWidth={1.5} aria-hidden /> Acceso para clientes
+              <CircleUserRound size={20} strokeWidth={1.5} aria-hidden /> {t.acceso}
             </Link>
             <div className="flex items-center justify-between gap-4 font-mono text-xs text-niebla">
               {site.email ? <a href={`mailto:${site.email}`} className="hover:text-cielo">{site.email}</a> : <span />}

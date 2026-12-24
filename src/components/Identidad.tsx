@@ -2,25 +2,28 @@ import { Flag, Target, Telescope } from "lucide-react";
 import { Revelar } from "./Revelar";
 import { TarjetaViva } from "./TarjetaViva";
 import { SectionHead } from "./ui";
-import { identidad } from "@/lib/content";
+import { contenido } from "@/i18n/contenido";
+import type { Idioma } from "@/i18n/idioma";
+import { paginas } from "@/i18n/paginas";
 
 const iconos = { mision: Target, vision: Telescope, objetivo: Flag } as const;
 
 /** Misión, visión y objetivo de DevMart en tarjetas que reaccionan al cursor. */
-export function Identidad({ id = "identidad" }: { id?: string }) {
+export function Identidad({ id = "identidad", idioma = "es" }: { id?: string; idioma?: Idioma }) {
+  const t = paginas(idioma).identidad;
   return (
     <section id={id} className="relative overflow-hidden bg-cielo-tinte py-24">
       <div aria-hidden className="aurora pointer-events-none absolute inset-0" />
       <div className="container-dm relative flex flex-col gap-12">
         <Revelar>
           <SectionHead
-            label="Identidad"
-            title="Lo que nos mueve."
-            intro="Tres ideas guían cada proyecto que hacemos, desde la primera conversación hasta la entrega."
+            label={t.label}
+            title={t.titulo}
+            intro={t.intro}
           />
         </Revelar>
         <div className="grid gap-6 md:grid-cols-3" style={{ perspective: "1000px" }}>
-          {identidad.map((item, i) => {
+          {contenido(idioma).identidad.map((item, i) => {
             const Icon = iconos[item.clave];
             return (
               <Revelar key={item.clave} retraso={i * 120} className="h-full">

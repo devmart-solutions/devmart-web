@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Cube } from "./Cube";
+import { comun } from "@/i18n/comun";
+import { RUTAS, type Idioma } from "@/i18n/idioma";
 import { whatsappHref } from "@/lib/site";
 
 /** Etiqueta mono con prefijo «// ». */
@@ -90,32 +92,35 @@ export function WhatsAppLink({
 
 /** Sección Noche de cierre (máximo una por página). */
 export function CtaFinal({
-  label = "Hablemos",
-  title = "¿Tienes una idea? Hablemos.",
-  intro = "Cuéntanos qué tienes en mente. Te respondemos con preguntas, un plan y un presupuesto orientativo.",
+  label,
+  title,
+  intro,
   showForm = true,
+  idioma = "es",
 }: {
   label?: string;
   title?: string;
   intro?: string;
   showForm?: boolean;
+  idioma?: Idioma;
 }) {
+  const { cta: t, whatsapp } = comun(idioma);
   return (
     <section className="relative overflow-hidden bg-noche py-24 text-nube">
       <div aria-hidden className="pointer-events-none absolute -top-10 -right-16 opacity-90 max-md:hidden">
         <Cube size={260} variant="dark" className="[&_polygon:first-child]:fill-[#1A2230]" />
       </div>
       <div className="container-dm relative flex flex-col items-start gap-7">
-        <Label className="text-cielo">{label}</Label>
-        <h2 className="h1-hero max-w-[720px]">{title}</h2>
-        <p className="max-w-[520px] text-lg leading-[1.55] text-niebla text-pretty">{intro}</p>
+        <Label className="text-cielo">{label ?? t.label}</Label>
+        <h2 className="h1-hero max-w-[720px]">{title ?? t.title}</h2>
+        <p className="max-w-[520px] text-lg leading-[1.55] text-niebla text-pretty">{intro ?? t.intro}</p>
         <div className="flex flex-wrap gap-3">
-          <WhatsAppLink className="btn-primary" track="cta-final">
-            Escríbenos por WhatsApp
+          <WhatsAppLink className="btn-primary" track="cta-final" message={whatsapp.mensaje}>
+            {whatsapp.boton}
           </WhatsAppLink>
           {showForm && (
-            <Link href="/contacto" className="btn-secondary-dark">
-              Usar el formulario
+            <Link href={RUTAS.contacto[idioma]} className="btn-secondary-dark">
+              {t.formulario}
             </Link>
           )}
         </div>
@@ -125,14 +130,15 @@ export function CtaFinal({
 }
 
 /** Placeholder rayado para imágenes pendientes. */
-export function ImagePlaceholder({ label = "captura del proyecto", className = "" }: { label?: string; className?: string }) {
+export function ImagePlaceholder({ className = "", idioma = "es" }: { className?: string; idioma?: Idioma }) {
+  const t = comun(idioma).tarjeta;
   return (
     <div
       className={`placeholder-rayado flex items-center justify-center font-mono text-xs text-pizarra ${className}`}
       role="img"
-      aria-label={`Imagen pendiente: ${label}`}
+      aria-label={`${t.pendiente}: ${t.captura}`}
     >
-      {label}
+      {t.captura}
     </div>
   );
 }

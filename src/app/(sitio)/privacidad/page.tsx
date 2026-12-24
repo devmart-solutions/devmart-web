@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { CookieSettingsButton } from "@/components/CookieSettingsButton";
-import { Label, PageHero } from "@/components/ui";
+import { alternativas } from "@/i18n/idioma";
+import { Seccion as Section } from "@/vistas/SeccionLegal";
+import { PageHero } from "@/components/ui";
 import { usesCookies } from "@/components/Analytics";
 import { site } from "@/lib/site";
 
@@ -10,21 +11,10 @@ export const metadata: Metadata = {
   title: "Privacidad y cookies",
   description:
     "Política de tratamiento de datos personales (Ley 1581 de 2012) y uso de cookies de DevMart Solutions.",
+  alternates: alternativas("privacidad", "es"),
 };
 
 const linkCls = "text-cielo-profundo underline underline-offset-4 hover:text-noche";
-
-function Section({ id, label, title, children }: { id?: string; label: string; title: string; children: ReactNode }) {
-  return (
-    <section id={id} className="flex flex-col gap-5 border-t border-borde pt-12">
-      <Label>{label}</Label>
-      <h2 className="h2-dm">{title}</h2>
-      <div className="flex flex-col gap-4 text-[17px] leading-[1.65] text-texto-cuerpo [&_strong]:font-semibold [&_strong]:text-noche [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6 [&_ul]:marker:text-cielo-profundo">
-        {children}
-      </div>
-    </section>
-  );
-}
 
 // Pendiente: revisar con asesoría legal antes de publicar.
 export default function PrivacidadPage() {

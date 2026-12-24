@@ -5,8 +5,10 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2, RotateCcw, SendHorizontal, Sparkles, X } from "lucide-react";
 import { Cube } from "./Cube";
 import { SocialIcon } from "./SocialIcon";
+import { useIdioma } from "@/i18n/IdiomaProvider";
+import { comun } from "@/i18n/comun";
 import { consultarAsistenteAction, guardarLeadAsistenteAction } from "@/app/actions/asistente";
-import { responder, saludo, type Respuesta } from "@/lib/asistente";
+import { responder, saludoEn, type Respuesta } from "@/lib/asistente";
 import { whatsappHref } from "@/lib/site";
 
 type Mensaje = {
@@ -19,6 +21,9 @@ let siguienteId = 1;
 
 /** Botón flotante con el cubo de DevMart que abre un asistente interactivo inteligente. */
 export function Asistente() {
+  const idioma = useIdioma();
+  const t = comun(idioma).asistente;
+  const saludo = saludoEn(idioma);
   const [abierto, setAbierto] = useState(false);
   const [visto, setVisto] = useState(false);
   const [mensajes, setMensajes] = useState<Mensaje[]>([{ de: "bot", r: saludo, id: 0 }]);
@@ -51,12 +56,12 @@ export function Asistente() {
 
     try {
       // Intento inteligente con IA en servidor (con fallback heurístico automático)
-      const res = await consultarAsistenteAction(limpia);
+      const res = await consultarAsistenteAction(limpia, idioma);
       setMensajes((m) => [...m, { de: "bot", r: res, id: siguienteId++ }]);
       if (res.whatsappMensaje) setUltimoMensajeWa(res.whatsappMensaje);
     } catch {
       // Fallback local instantáneo si hay fallo de conexión
-      const resLocal = responder(limpia);
+      const resLocal = responder(limpia, idioma);
       setMensajes((m) => [...m, { de: "bot", r: resLocal, id: siguienteId++ }]);
       if (resLocal.whatsappMensaje) setUltimoMensajeWa(resLocal.whatsappMensaje);
     } finally {
@@ -89,7 +94,7 @@ export function Asistente() {
         <div
           id="asistente"
           role="dialog"
-          aria-label="Asistente de DevMart"
+          aria-label={t.dialogo}
           className="fixed inset-x-3 bottom-[calc(92px+env(safe-area-inset-bottom))] z-40 flex max-h-[min(590px,calc(100dvh-110px))] flex-col overflow-hidden rounded-[22px] bg-blanco shadow-[0_24px_60px_rgba(11,13,18,0.20)] sm:inset-x-auto sm:right-8 sm:bottom-[108px] sm:w-[390px]"
         >
           {/* Cabecera del chat */}
@@ -104,11 +109,11 @@ export function Asistente() {
               </span>
               <div className="flex flex-col">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-display text-[15px] font-bold tracking-[-0.03em]">Asistente DevMart</span>
+                  <span className="font-display text-[15px] font-bold tracking-[-0.03em]">{t.nombre}</span>
                   <Sparkles size={13} className="text-cielo" aria-hidden />
                 </div>
                 <span className="font-mono text-[10px] tracking-[0.1em] text-niebla uppercase">
-                  Software a medida · Cartagena
+                  {t.lema}
                 </span>
               </div>
             </div>
@@ -117,8 +122,8 @@ export function Asistente() {
               <button
                 type="button"
                 onClick={reiniciarChat}
-                title="Reiniciar conversación"
-                aria-label="Reiniciar conversación"
+                title={t.reiniciar}
+                aria-label={t.reiniciar}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-niebla transition-colors hover:bg-white/10 hover:text-blanco"
               >
                 <RotateCcw size={16} strokeWidth={1.75} aria-hidden />
@@ -126,7 +131,7 @@ export function Asistente() {
               <button
                 type="button"
                 onClick={() => setAbierto(false)}
-                aria-label="Cerrar asistente"
+                aria-label={t.cerrar}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-niebla transition-colors hover:bg-white/10 hover:text-blanco"
               >
                 <X size={18} strokeWidth={1.75} aria-hidden />
@@ -159,7 +164,7 @@ export function Asistente() {
             {escribiendo && (
               <span
                 className="flex w-fit items-center gap-1.5 rounded-2xl rounded-bl-sm border border-borde bg-blanco px-4 py-3 shadow-xs"
-                aria-label="Escribiendo respuesta"
+                aria-label={t.escribiendo}
               >
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cielo-profundo" />
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cielo-profundo [animation-delay:150ms]" />
@@ -179,7 +184,7 @@ export function Asistente() {
               className="flex h-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-[14px] font-semibold text-noche shadow-xs transition-colors hover:bg-[#1FB955]"
             >
               <SocialIcon red="whatsapp" size={18} />
-              Hablar por WhatsApp con un asesor
+              {t.whatsapp}
             </a>
           </div>
 
@@ -190,13 +195,13 @@ export function Asistente() {
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               maxLength={300}
-              placeholder="Escribe tu duda o idea…"
-              aria-label="Tu pregunta"
+              placeholder={t.ejemplo}
+              aria-label={t.pregunta}
               className="h-11 min-w-0 flex-1 rounded-xl border border-borde px-3.5 text-[14px] text-noche placeholder:text-niebla focus:border-cielo-profundo focus:outline-none"
             />
             <button
               type="submit"
-              aria-label="Enviar pregunta"
+              aria-label={t.enviarPregunta}
               disabled={!texto.trim() || escribiendo}
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-noche text-blanco transition-colors hover:bg-cielo-profundo disabled:opacity-40"
             >
@@ -216,13 +221,13 @@ export function Asistente() {
               className="hidden items-center gap-2 rounded-full border border-borde bg-blanco py-2 pr-4 pl-3.5 text-[14px] font-medium text-noche shadow-[0_8px_24px_rgba(11,13,18,0.10)] transition-transform hover:scale-105 sm:flex"
             >
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              ¿Dudas? Pregúntame
+              {t.globo}
             </button>
           )}
           <button
             type="button"
             onClick={abrir}
-            aria-label={abierto ? "Cerrar asistente" : "Abrir asistente de DevMart"}
+            aria-label={abierto ? t.cerrar : t.abrir}
             aria-expanded={abierto}
             aria-controls="asistente"
             className="group flex h-[60px] w-[60px] items-center justify-center rounded-full border border-white/20 bg-noche shadow-[0_12px_32px_rgba(11,13,18,0.25)] transition-transform duration-150 hover:scale-105 motion-reduce:transition-none"
@@ -250,7 +255,7 @@ function TextoFormateado({ texto }: { texto: string }) {
         if (!limpia) return null;
 
         // Renderizado de negritas con regex
-        const partes = linea.split(/(\*\*[^*]+\*\*)/g);
+        const partes = linea.replace(/^\s*•\s/, "").split(/(\*\*[^*]+\*\*)/g);
         const contenido = partes.map((p, i) => {
           if (p.startsWith("**") && p.endsWith("**")) {
             return (
@@ -287,6 +292,7 @@ function Burbuja({
   onNavegar: () => void;
   onPreguntar: (p: string) => void;
 }) {
+  const t = comun(useIdioma()).asistente;
   if (m.de === "tu") {
     return (
       <p className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-cielo px-3.5 py-2.5 text-[14px] leading-[1.5] text-noche shadow-xs">
@@ -301,7 +307,7 @@ function Burbuja({
 
       {/* Formulario de captura rápida integrado en el chat */}
       {m.r.tipoAccion === "formulario_contacto" && (
-        <FormularioLeadChat onCompletado={() => onPreguntar("¡Listo, ya envié mis datos!")} />
+        <FormularioLeadChat onCompletado={() => onPreguntar(t.listo)} />
       )}
 
       {/* Enlaces de navegación */}
@@ -337,6 +343,8 @@ function Burbuja({
 
 /** Formulario compacto para capturar leads directamente dentro de la burbuja */
 function FormularioLeadChat({ onCompletado }: { onCompletado: () => void }) {
+  const idioma = useIdioma();
+  const t = comun(idioma).asistente;
   const [nombre, setNombre] = useState("");
   const [contacto, setContacto] = useState("");
   const [mensaje, setMensaje] = useState("");
@@ -347,13 +355,13 @@ function FormularioLeadChat({ onCompletado }: { onCompletado: () => void }) {
   async function handleEnviar(e: FormEvent) {
     e.preventDefault();
     if (!nombre.trim() || !contacto.trim()) {
-      setErrorMsg("Escribe tu nombre y tu contacto.");
+      setErrorMsg(t.leadFalta);
       return;
     }
     setErrorMsg("");
     setEnviando(true);
     try {
-      const res = await guardarLeadAsistenteAction({ nombre, contacto, mensaje });
+      const res = await guardarLeadAsistenteAction({ nombre, contacto, mensaje }, idioma);
       if (res.ok) {
         setEnviado(true);
         onCompletado();
@@ -361,7 +369,7 @@ function FormularioLeadChat({ onCompletado }: { onCompletado: () => void }) {
         setErrorMsg(res.mensaje);
       }
     } catch {
-      setErrorMsg("Ocurrió un error. Intenta de nuevo.");
+      setErrorMsg(t.leadError);
     } finally {
       setEnviando(false);
     }
@@ -371,7 +379,7 @@ function FormularioLeadChat({ onCompletado }: { onCompletado: () => void }) {
     return (
       <div className="flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-[13px] text-emerald-800">
         <CheckCircle2 size={18} className="shrink-0 text-emerald-600" />
-        <span>¡Datos recibidos con éxito! Nos comunicaremos hoy mismo contigo.</span>
+        <span>{t.leadExito}</span>
       </div>
     );
   }
@@ -379,25 +387,25 @@ function FormularioLeadChat({ onCompletado }: { onCompletado: () => void }) {
   return (
     <form onSubmit={handleEnviar} className="mt-1 flex flex-col gap-2 rounded-xl bg-nube p-3 border border-borde">
       <span className="text-[12px] font-semibold text-noche uppercase tracking-wider">
-        {"// Déjanos tu idea"}
+        {`// ${t.leadTitulo}`}
       </span>
       <input
         type="text"
-        placeholder="Tu nombre *"
+        placeholder={t.leadNombre}
         value={nombre}
         onChange={(e) => setNombre(e.target.value)}
         className="h-9 rounded-lg border border-borde bg-blanco px-2.5 text-[13px] text-noche placeholder:text-niebla focus:border-cielo-profundo focus:outline-none"
       />
       <input
         type="text"
-        placeholder="WhatsApp o Email *"
+        placeholder={t.leadContacto}
         value={contacto}
         onChange={(e) => setContacto(e.target.value)}
         className="h-9 rounded-lg border border-borde bg-blanco px-2.5 text-[13px] text-noche placeholder:text-niebla focus:border-cielo-profundo focus:outline-none"
       />
       <textarea
         rows={2}
-        placeholder="Breve idea de tu proyecto (opcional)"
+        placeholder={t.leadIdea}
         value={mensaje}
         onChange={(e) => setMensaje(e.target.value)}
         className="resize-none rounded-lg border border-borde bg-blanco p-2.5 text-[13px] text-noche placeholder:text-niebla focus:border-cielo-profundo focus:outline-none"
@@ -408,7 +416,7 @@ function FormularioLeadChat({ onCompletado }: { onCompletado: () => void }) {
         disabled={enviando}
         className="flex h-9 items-center justify-center rounded-lg bg-noche text-[13px] font-semibold text-blanco transition-colors hover:bg-cielo-profundo disabled:opacity-50"
       >
-        {enviando ? "Enviando…" : "Enviar para cotizar"}
+        {enviando ? t.leadEnviando : t.leadEnviar}
       </button>
     </form>
   );

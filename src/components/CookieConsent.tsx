@@ -3,6 +3,9 @@
 import Link from "next/link";
 import Script from "next/script";
 import { useEffect, useState } from "react";
+import { useIdioma } from "@/i18n/IdiomaProvider";
+import { comun } from "@/i18n/comun";
+import { RUTAS } from "@/i18n/idioma";
 import { CONSENT_KEY, CONSENT_RESET_EVENT } from "@/lib/analytics";
 
 type Decision = "granted" | "denied" | null;
@@ -18,6 +21,8 @@ function readDecision(): Decision {
 
 /** Aviso de cookies de analítica. GA4 se carga solo si la persona acepta. */
 export function CookieConsent({ gaId }: { gaId: string }) {
+  const idioma = useIdioma();
+  const t = comun(idioma).cookies;
   // undefined = aún no se ha leído localStorage (no mostrar nada en el primer render).
   const [decision, setDecision] = useState<Decision | undefined>(undefined);
 
@@ -55,18 +60,17 @@ export function CookieConsent({ gaId }: { gaId: string }) {
           className="fixed inset-x-4 bottom-24 z-50 flex flex-col gap-4 rounded-card bg-noche p-6 text-nube shadow-elevada sm:right-auto sm:left-6 sm:bottom-6 sm:max-w-[400px]"
         >
           <p id="cookies-titulo" className="text-[15px] leading-[1.55]">
-            Usamos cookies de analítica (Google Analytics) para saber cómo se usa el sitio y
-            mejorarlo. Solo se activan si las aceptas.{" "}
-            <Link href="/privacidad#cookies" className="text-cielo underline underline-offset-4 hover:text-blanco">
-              Más información
+            {t.texto}{" "}
+            <Link href={`${RUTAS.privacidad[idioma]}#cookies`} className="text-cielo underline underline-offset-4 hover:text-blanco">
+              {t.mas}
             </Link>
           </p>
           <div className="flex gap-3">
             <button type="button" onClick={() => decide("granted")} className="btn-primary px-5! py-3!">
-              Aceptar
+              {t.aceptar}
             </button>
             <button type="button" onClick={() => decide("denied")} className="btn-secondary-dark px-5! py-3!">
-              Rechazar
+              {t.rechazar}
             </button>
           </div>
         </div>

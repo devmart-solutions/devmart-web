@@ -20,6 +20,6 @@ export function temporadaDe(ahora: number): Temporada | null {
  * Marca <html data-temporada> antes del primer pintado: las páginas son estáticas y la fecha solo se
  * conoce en el navegador. Vista previa: ?temporada=navidad, ?temporada=ano-nuevo o ?temporada=no.
  */
-export const SCRIPT_TEMPORADA = `(function(){try{var q=new URLSearchParams(location.search).get("temporada"),n=Date.now(),t=${JSON.stringify(
+export const SCRIPT_TEMPORADA = `;(function(){try{var q=new URLSearchParams(location.search).get("temporada"),n=Date.now(),t=${JSON.stringify(
   TEMPORADAS.map((t) => [t.temporada, Date.parse(t.desde), Date.parse(t.hasta)]),
 )},v=null;for(var i=0;i<t.length;i++){if(q?q===t[i][0]:n>=t[i][1]&&n<t[i][2])v=t[i][0]}if(v)document.documentElement.dataset.temporada=v}catch(e){}})()`;

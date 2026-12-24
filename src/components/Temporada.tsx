@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { comun } from "@/i18n/comun";
+import type { Idioma } from "@/i18n/idioma";
 import { cubeFaces } from "./Cube";
 import { ANIO_NUEVO, type Temporada } from "@/lib/temporada";
 
@@ -12,14 +14,15 @@ export function Solo({ en, children, className }: { en: Temporada | "normal"; ch
 }
 
 /** Franja superior con el saludo de la temporada. */
-export function AvisoTemporada() {
+export function AvisoTemporada({ idioma = "es" }: { idioma?: Idioma }) {
+  const t = comun(idioma).temporada;
   return (
     <>
       <p data-solo="navidad" className="bg-noche px-4 py-2 text-center text-[15px] font-medium text-nube">
-        Feliz Navidad de parte de DevMart
+        {t.navidad} {t.firma}
       </p>
       <p data-solo="ano-nuevo" className="bg-noche px-4 py-2 text-center text-[15px] font-medium text-nube">
-        Feliz {ANIO_NUEVO} de parte de DevMart
+        {t.anoNuevo} {ANIO_NUEVO} {t.firma}
       </p>
     </>
   );
@@ -126,7 +129,7 @@ const CONFETI = [
 const ESCALONES = [3, 2, 1, 0].flatMap((i) => Array.from({ length: i + 1 }, (_, k) => ({ i, k })));
 
 /** Escalera de cubos del hero de Año Nuevo: el último sube un paso más. */
-export function EscaleraAnoNuevo() {
+export function EscaleraAnoNuevo({ idioma = "es" }: { idioma?: Idioma }) {
   return (
     <div data-solo="ano-nuevo" className="absolute inset-0">
       {CONFETI.map(([x, y, t, color]) => (
@@ -141,7 +144,7 @@ export function EscaleraAnoNuevo() {
         viewBox="-6 -300 262 424"
         className="absolute inset-0 m-auto h-[86%] w-auto"
         role="img"
-        aria-label={`Escalera de cubos que sube hacia ${ANIO_NUEVO}`}
+        aria-label={`${comun(idioma).temporada.escalera} ${ANIO_NUEVO}`}
       >
         {ESCALONES.map(({ i, k }) => {
           const marca = i === 3 && k === 3;

@@ -1,3 +1,5 @@
+import { LOCALE, RUTAS, type Idioma } from "@/i18n/idioma";
+import { paginas } from "@/i18n/paginas";
 import { redes, site, siteUrl, WHATSAPP_VISIBLE } from "@/lib/site";
 
 // Datos estructurados del estudio. DevMart no es una sociedad registrada: se describe como un
@@ -85,6 +87,7 @@ type ProyectoJsonLdProps = {
   stack?: string[];
   urlProyecto?: string;
   imagen?: string;
+  idioma?: Idioma;
 };
 
 export function ProyectoJsonLd({
@@ -95,16 +98,18 @@ export function ProyectoJsonLd({
   stack = [],
   urlProyecto,
   imagen,
+  idioma = "es",
 }: ProyectoJsonLdProps) {
-  const url = `${siteUrl}/proyectos/${slug}`;
+  const url = `${siteUrl}${RUTAS.proyectos[idioma]}/${slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
     additionalType: "https://schema.org/SoftwareApplication",
-    name: `${cliente} · Caso de estudio`,
+    name: `${cliente} · ${paginas(idioma).caso.casoDeEstudio}`,
     headline: `${cliente} — ${tipo}`,
     description: resumen,
     url,
+    inLanguage: LOCALE[idioma],
     genre: tipo,
     ...(keywordsFromStack(stack) && { keywords: keywordsFromStack(stack) }),
     ...(urlProyecto && { sameAs: urlProyecto }),

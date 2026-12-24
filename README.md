@@ -137,3 +137,13 @@ Después de publicar con el dominio definitivo:
 - Capturas reales de proyectos y foto del equipo.
 - Resultado real del caso Eliab Bohorquez Perfumería.
 - Revisión legal de `/privacidad`.
+
+## Idiomas
+
+El español vive en la raíz y el inglés en `/en`. Las rutas y el selector están en `src/i18n/idioma.ts`; los textos, en
+`src/i18n/comun.ts` (componentes), `paginas.ts` (páginas) y `contenido.ts` (servicios, proyectos y precios). El asistente en
+inglés está en `src/lib/asistente.en.ts`.
+
+- Los proyectos y precios se editan en `/admin` solo en español. Su traducción va en `contenido.ts` por slug o tipo; si falta,
+  la página en inglés muestra el texto en español.
+- El blog, la comunidad y el portal de clientes siguen solo en español.

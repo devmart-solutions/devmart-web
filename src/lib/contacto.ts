@@ -1,4 +1,6 @@
 // Validación compartida por el formulario (cliente) y la server action (servidor).
+import { comun } from "@/i18n/comun";
+import type { Idioma } from "@/i18n/idioma";
 import { presupuestos, tiposProyecto } from "./content";
 
 export type ContactoData = {
@@ -33,24 +35,25 @@ export function readContacto(fd: FormData): ContactoData {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export function validateContacto(d: ContactoData): ContactoErrors {
+export function validateContacto(d: ContactoData, idioma: Idioma = "es"): ContactoErrors {
+  const t = comun(idioma).formulario.errores;
   const e: ContactoErrors = {};
-  if (d.nombre.length < 2) e.nombre = "Escribe tu nombre.";
-  else if (d.nombre.length > 100) e.nombre = "El nombre es demasiado largo.";
+  if (d.nombre.length < 2) e.nombre = t.nombre;
+  else if (d.nombre.length > 100) e.nombre = t.nombreLargo;
 
-  if (!EMAIL.test(d.email) || d.email.length > 254) e.email = "Escribe un email válido.";
+  if (!EMAIL.test(d.email) || d.email.length > 254) e.email = t.email;
 
   const digits = d.telefono.replace(/\D/g, "");
-  if (!digits) e.telefono = "Escribe un teléfono de contacto.";
-  else if (digits.length < 7 || digits.length > 15) e.telefono = "Revisa el número de teléfono.";
+  if (!digits) e.telefono = t.telefono;
+  else if (digits.length < 7 || digits.length > 15) e.telefono = t.telefonoRaro;
 
-  if (!(tiposProyecto as readonly string[]).includes(d.tipo)) e.tipo = "Elige un tipo de proyecto.";
+  if (!(tiposProyecto as readonly string[]).includes(d.tipo)) e.tipo = t.tipo;
   if (!(presupuestos as readonly string[]).includes(d.presupuesto))
-    e.presupuesto = "Elige un presupuesto aproximado.";
+    e.presupuesto = t.presupuesto;
 
-  if (d.descripcion.length < 20) e.descripcion = "Cuéntanos un poco más (mínimo 20 caracteres).";
-  else if (d.descripcion.length > 3000) e.descripcion = "La descripción es demasiado larga (máximo 3000 caracteres).";
+  if (d.descripcion.length < 20) e.descripcion = t.idea;
+  else if (d.descripcion.length > 3000) e.descripcion = t.ideaLarga;
 
-  if (!d.datos) e.datos = "Necesitamos tu autorización para responderte.";
+  if (!d.datos) e.datos = t.datos;
   return e;
 }

@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { useIdioma } from "@/i18n/IdiomaProvider";
+import { comun } from "@/i18n/comun";
 
 /** Botón para copiar el email al portapapeles, con confirmación breve. */
 export function CopyEmail({ email, compact = false, tono = "oscuro" }: { email: string; compact?: boolean; tono?: "oscuro" | "claro" }) {
+  const t = comun(useIdioma()).copiar;
   const [copiado, setCopiado] = useState(false);
 
   async function copiar() {
@@ -22,7 +25,7 @@ export function CopyEmail({ email, compact = false, tono = "oscuro" }: { email: 
     <button
       type="button"
       onClick={copiar}
-      aria-label={compact ? (copiado ? "Email copiado" : "Copiar email") : undefined}
+      aria-label={compact ? (copiado ? t.emailCopiado : t.copiarEmail) : undefined}
       className={`inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full border text-[15px] font-medium transition-colors duration-150 ${
         tono === "claro"
           ? "border-noche/25 text-noche hover:border-noche hover:bg-noche hover:text-blanco"
@@ -32,7 +35,7 @@ export function CopyEmail({ email, compact = false, tono = "oscuro" }: { email: 
       }`}
     >
       <Icono size={16} strokeWidth={1.5} aria-hidden />
-      {!compact && <span aria-live="polite">{copiado ? "Copiado" : "Copiar"}</span>}
+      {!compact && <span aria-live="polite">{copiado ? t.copiado : t.copiar}</span>}
     </button>
   );
 }

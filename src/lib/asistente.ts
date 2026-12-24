@@ -1,3 +1,5 @@
+import type { Idioma } from "@/i18n/idioma";
+import * as en from "./asistente.en";
 import { proceso, servicios } from "./content";
 import { site, WHATSAPP_VISIBLE, whatsappHref } from "./site";
 
@@ -38,7 +40,7 @@ function enlacesContacto(mensajeWa?: string): Enlace[] {
   ];
 }
 
-type Intencion = {
+export type Intencion = {
   claves: string[];
   responder: () => Respuesta;
 };
@@ -328,14 +330,15 @@ const normalizar = (s: string) =>
     .replace(/[^a-z0-9ñ\s-]/g, " ");
 
 /** Respuesta a una pregunta libre: la intención con más palabras clave encontradas. */
-export function responder(pregunta: string): Respuesta {
+export function responder(pregunta: string, idioma: Idioma = "es"): Respuesta {
   const texto = ` ${normalizar(pregunta)} `;
   let mejor: { puntos: number; i: Intencion } | null = null;
-  for (const i of intenciones) {
+  for (const i of idioma === "en" ? en.intenciones : intenciones) {
     const puntos = i.claves.filter((c) => texto.includes(c)).length;
     if (puntos > 0 && (!mejor || puntos > mejor.puntos)) mejor = { puntos, i };
   }
   if (mejor) return mejor.i.responder();
+  if (idioma === "en") return en.sinRespuesta();
   return {
     texto:
       "No estoy seguro de haber comprendido del todo esa pregunta. Nuestro equipo puede darte una respuesta detallada:",
@@ -344,3 +347,6 @@ export function responder(pregunta: string): Respuesta {
     whatsappMensaje: "Hola DevMart, tenía una consulta técnica que me gustaría revisar con ustedes.",
   };
 }
+
+/** Primer mensaje del asistente. */
+export const saludoEn = (idioma: Idioma): Respuesta => (idioma === "en" ? en.saludo : saludo);

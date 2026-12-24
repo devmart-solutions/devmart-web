@@ -10,15 +10,6 @@ export const site = {
 /** URL pública del sitio (dominio pendiente de elegir). */
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 
-export const nav = [
-  { href: "/servicios", label: "Servicios" },
-  { href: "/proyectos", label: "Proyectos" },
-  { href: "/nosotros", label: "Nosotros" },
-  { href: "/blog", label: "Blog" },
-  { href: "/comunidad", label: "Comunidad" },
-  { href: "/precios", label: "Precios" },
-] as const;
-
 /** WhatsApp Business de DevMart en formato internacional sin «+». Único lugar donde vive el número. */
 export const WHATSAPP_NUMERO = "573137135653";
 

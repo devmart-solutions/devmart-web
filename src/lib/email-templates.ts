@@ -248,6 +248,7 @@ export function emailNuevoContacto({
   tipo,
   presupuesto,
   descripcion,
+  idioma = "es",
 }: {
   nombre: string;
   email: string;
@@ -255,9 +256,12 @@ export function emailNuevoContacto({
   tipo: string;
   presupuesto: string;
   descripcion: string;
+  /** Idioma en el que escribió la persona, para responderle igual. */
+  idioma?: "es" | "en";
 }) {
+  const nombreIdioma = idioma === "en" ? "Inglés" : "Español";
   const subject = `Nuevo mensaje de ${nombre} (${email})`;
-  const text = `Nuevo mensaje desde devmart.co:\n\nNombre: ${nombre}\nEmail: ${email}\nTeléfono: ${telefono}\nTipo: ${tipo}\nPresupuesto: ${presupuesto}\n\nDescripción:\n${descripcion}\n\n--\nDevMart Solutions`;
+  const text = `Nuevo mensaje desde devmart.co:\n\nNombre: ${nombre}\nEmail: ${email}\nTeléfono: ${telefono}\nTipo: ${tipo}\nPresupuesto: ${presupuesto}\nIdioma: ${nombreIdioma}\n\nDescripción:\n${descripcion}\n\n--\nDevMart Solutions`;
   const html = generarEmailHtml({
     titulo: "Nuevo mensaje de contacto",
     subtitulo: "// Formulario devmart.co",
@@ -268,6 +272,7 @@ export function emailNuevoContacto({
       { etiqueta: "Teléfono", valor: telefono },
       { etiqueta: "Tipo de proyecto", valor: tipo },
       { etiqueta: "Presupuesto", valor: presupuesto },
+      { etiqueta: "Idioma", valor: nombreIdioma },
       { etiqueta: "Descripción", valor: descripcion },
     ],
     boton: { texto: "Ver en panel de administración", url: `${siteUrl}/admin/mensajes` },

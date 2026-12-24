@@ -1,5 +1,7 @@
 "use server";
 
+import { comun } from "@/i18n/comun";
+import { esIdioma, type Idioma } from "@/i18n/idioma";
 import { db, hasDb, schema } from "@/lib/db";
 import { enviarEmail, hayProveedorEmail } from "@/lib/email";
 import { emailNuevoContacto } from "@/lib/email-templates";
@@ -21,16 +23,19 @@ Si el usuario desea cotizar o dejar sus datos, anímalo a dejar su nombre y corr
  * Consulta inteligente con IA (Gemini / OpenAI) si hay API key configurada, con fallback
  * automático e instantáneo al motor heurístico sin costo.
  */
-export async function consultarAsistenteAction(pregunta: string): Promise<Respuesta> {
+export async function consultarAsistenteAction(pregunta: string, idiomaPedido: Idioma = "es"): Promise<Respuesta> {
+  const idioma: Idioma = esIdioma(idiomaPedido) ? idiomaPedido : "es";
+  const t = comun(idioma).asistente;
+  const prompt = idioma === "en" ? `${PROMPT_SISTEMA}\nResponde siempre en inglés.` : PROMPT_SISTEMA;
   const limpia = pregunta.trim().slice(0, 300);
-  if (!limpia) return responder("hola");
+  if (!limpia) return responder(idioma === "en" ? "hi" : "hola", idioma);
 
   // Rate limiting suave por visitante (máximo 25 preguntas por 5 minutos)
   const permitida = await permitir(`asistente:${await huellaCliente()}`, 25, 300);
   if (!permitida) {
     return {
-      texto: "Has realizado varias consultas en poco tiempo. Por favor espera un momento o contáctanos directamente por WhatsApp.",
-      whatsappMensaje: "Hola DevMart, estuve usando el asistente y prefiero consultarles por aquí.",
+      texto: t.limite,
+      whatsappMensaje: t.limiteWa,
     };
   }
 
@@ -51,7 +56,7 @@ export async function consultarAsistenteAction(pregunta: string): Promise<Respue
             contents: [
               {
                 role: "user",
-                parts: [{ text: `${PROMPT_SISTEMA}\n\nPregunta del usuario:\n${limpia}` }],
+                parts: [{ text: `${prompt}\n\nPregunta del usuario:\n${limpia}` }],
               },
             ],
           }),
@@ -65,7 +70,7 @@ export async function consultarAsistenteAction(pregunta: string): Promise<Respue
         };
         const respuestaIa = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
         if (respuestaIa) {
-          const respBase = responder(limpia);
+          const respBase = responder(limpia, idioma);
           return {
             texto: respuestaIa,
             enlaces: respBase.enlaces,
@@ -95,7 +100,7 @@ export async function consultarAsistenteAction(pregunta: string): Promise<Respue
         body: JSON.stringify({
           model: "gpt-4o-mini",
           messages: [
-            { role: "system", content: PROMPT_SISTEMA },
+            { role: "system", content: prompt },
             { role: "user", content: limpia },
           ],
           max_tokens: 300,
@@ -110,7 +115,7 @@ export async function consultarAsistenteAction(pregunta: string): Promise<Respue
         };
         const respuestaIa = data.choices?.[0]?.message?.content?.trim();
         if (respuestaIa) {
-          const respBase = responder(limpia);
+          const respBase = responder(limpia, idioma);
           return {
             texto: respuestaIa,
             enlaces: respBase.enlaces,
@@ -126,7 +131,7 @@ export async function consultarAsistenteAction(pregunta: string): Promise<Respue
   }
 
   // 3. Fallback al motor heurístico nativo (instantáneo, confiable y sin costo)
-  return responder(limpia);
+  return responder(limpia, idioma);
 }
 
 export type LeadAsistenteData = {
@@ -145,16 +150,19 @@ export type LeadAsistenteResultado = {
  */
 export async function guardarLeadAsistenteAction(
   data: LeadAsistenteData,
+  idiomaPedido: Idioma = "es",
 ): Promise<LeadAsistenteResultado> {
+  const idioma: Idioma = esIdioma(idiomaPedido) ? idiomaPedido : "es";
+  const t = comun(idioma).asistente;
   const nombre = data.nombre.trim().slice(0, 100);
   const contacto = data.contacto.trim().slice(0, 120);
   const mensaje = data.mensaje.trim().slice(0, 500);
 
   if (nombre.length < 2) {
-    return { ok: false, mensaje: "Por favor escribe tu nombre." };
+    return { ok: false, mensaje: t.faltaNombre };
   }
   if (contacto.length < 5) {
-    return { ok: false, mensaje: "Indica un WhatsApp o correo electrónico válido." };
+    return { ok: false, mensaje: t.faltaContacto };
   }
 
   // Rate limiting (máximo 4 leads cada 15 min por IP)
@@ -162,7 +170,7 @@ export async function guardarLeadAsistenteAction(
   if (!permitida) {
     return {
       ok: false,
-      mensaje: "Ya hemos recibido tus datos recientemente. Te contactaremos pronto.",
+      mensaje: t.repetido,
     };
   }
 
@@ -180,7 +188,7 @@ export async function guardarLeadAsistenteAction(
         presupuesto: "Por definir en chat",
         descripcion: mensaje ? `Mensaje del chat: ${mensaje}` : "Solicitó contacto desde el asistente virtual",
         estado: "nuevo",
-        notas: `Capturado directamente desde el asistente virtual. Contacto provisto: ${contacto}`,
+        notas: `Capturado directamente desde el asistente virtual. Contacto provisto: ${contacto}.${idioma === "en" ? " Escribió en inglés." : ""}`,
       });
       await registrar("asistente.lead", `${nombre} (${contacto})`);
     } catch (err) {
@@ -198,6 +206,7 @@ export async function guardarLeadAsistenteAction(
         telefono: telefonoFila,
         tipo: "Lead desde Asistente Virtual",
         presupuesto: "Por definir",
+        idioma,
         descripcion: `Contacto dejado en el chat: ${contacto}\n${mensaje ? `Nota: ${mensaje}` : ""}`,
       });
       await enviarEmail({
@@ -213,6 +222,6 @@ export async function guardarLeadAsistenteAction(
 
   return {
     ok: true,
-    mensaje: `¡Muchas gracias, ${nombre.split(" ")[0]}! Hemos registrado tus datos. Un miembro del equipo te escribirá hoy mismo por ${esEmail ? "correo" : "WhatsApp"}.`,
+    mensaje: idioma === "en" ? t.leadExito : `¡Muchas gracias, ${nombre.split(" ")[0]}! Hemos registrado tus datos. Un miembro del equipo te escribirá hoy mismo por ${esEmail ? "correo" : "WhatsApp"}.`,
   };
 }
